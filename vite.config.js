@@ -14,6 +14,13 @@ function localVercelApiPlugin() {
         }
       }
 
+      if (!process.env.GOOGLE_SPREADSHEET_ID || !process.env.GOOGLE_PRIVATE_KEY) {
+        console.warn(
+          '\n[local-api] ⚠️ Variabili Google Sheets mancanti nel .env/.env.local locale ' +
+            '(GOOGLE_SPREADSHEET_ID / GOOGLE_PRIVATE_KEY). Le chiamate /api/* non potranno leggere il DB finché non vengono configurate.\n'
+        );
+      }
+
       server.middlewares.use(async (req, res, next) => {
         if (!req.url || !req.url.startsWith('/api/')) return next();
 
@@ -27,10 +34,8 @@ function localVercelApiPlugin() {
         const handlerPath = path.resolve(process.cwd(), 'api', `${routeName}.js`);
         if (!fs.existsSync(handlerPath)) return next();
 
-        // Populate Vercel-compatible req.query
         req.query = Object.fromEntries(urlObj.searchParams.entries());
 
-        // Populate Vercel-compatible req.body for JSON requests
         if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method || 'GET')) {
           const chunks = [];
           for await (const chunk of req) chunks.push(chunk);
@@ -46,7 +51,6 @@ function localVercelApiPlugin() {
           }
         }
 
-        // Populate Vercel-compatible res.status() and res.json()
         res.status = (code) => {
           res.statusCode = code;
           return res;
@@ -60,7 +64,7 @@ function localVercelApiPlugin() {
         };
 
         try {
-          const mod = await server.ssrLoadModule(handlerPath);
+          const mod = await server.ssrLoadModule(`/api/${routeName}.js`);
           if (typeof mod.default === 'function') {
             await mod.default(req, res);
             if (!res.writableEnded) res.end();
