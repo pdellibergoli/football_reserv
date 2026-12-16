@@ -226,7 +226,7 @@ Le notifiche email utilizzano **Gmail SMTP** tramite `nodemailer`.
    - `CRON_SECRET` *(consigliato)*: una chiave segreta per proteggere il cron `/api/reminders`
 
 ### Promemoria Automatici (`/api/reminders`)
-Un **Vercel Cron Job** configurato in `vercel.json` esegue `/api/reminders` ogni giorno alle **08:00 UTC** (09:00 CET / 10:00 CEST):
+Un **Vercel Cron Job** configurato in `vercel.json` esegue `/api/reminders` ogni giorno alle **11:00 UTC** (12:00 CET / 13:00 CEST):
 - **Posti disponibili (da 3 giorni prima, giornalmente)**: se la partita non ha ancora raggiunto il numero massimo di partecipanti (es. 8/10), invia un promemoria agli utenti **non ancora iscritti**.
 - **Promemoria partita di domani (1 giorno prima)**: avvisa tutti i partecipanti **confermati** della partita del giorno successivo.
 - Lo storico degli invii viene salvato automaticamente nel foglio `Reminders` su Google Sheets per evitare invii duplicati nello stesso giorno.

@@ -373,7 +373,7 @@ export default function Profile() {
             </div>
 
             <p className="admin-reminders-desc">
-              Ogni mattina alle <strong>09:00/10:00 (ora italiana)</strong> il sistema invia automaticamente:
+              Ogni giorno alle <strong>12:00/13:00 (ora italiana)</strong> il sistema invia automaticamente:
             </p>
             <ul className="admin-reminders-rules">
               <li>
