@@ -300,6 +300,14 @@ button, input, select, textarea {
   box-shadow: 0 0 0 3px var(--primary-ring);
 }
 
+.form-group input:-webkit-autofill,
+.form-group input:-webkit-autofill:hover,
+.form-group input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  -webkit-box-shadow: 0 0 0 1000px var(--surface-subtle) inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
