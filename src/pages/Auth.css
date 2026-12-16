@@ -1,174 +1,155 @@
 .auth-container {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* Gradiente adattivo */
-    background: linear-gradient(135deg, var(--bg-color) 0%, var(--border-color) 100%);
-    padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+  position: relative;
+  background: radial-gradient(circle at top right, var(--primary-soft), transparent 45%),
+    var(--bg-color);
 }
 
-[data-theme='dark'] .auth-container {
-    /* Gradiente più profondo per il dark mode */
-    background: linear-gradient(135deg, #121212 0%, #1e1e1e 100%);
+.auth-theme-toggle {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.16s ease, color 0.16s ease;
 }
 
-.theme-toggle{
-    margin-top: 6px;
-    gap: 6px;
-    background: none;
-    border: none;
-    color: var(--text-secondary);
-    cursor: pointer;
-    font-weight: 500;
-    transition: color 0.2s;
-    display: flex;
-    margin: auto;
-    padding: 5px 10px;
-    border: 1px solid;
-    border-radius: 12px;
-    align-items: center;
-}
-
-.theme-toggle:hover {
-    background: var(--bg-color);
-    color: var(--text-primary);
+.auth-theme-toggle:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .auth-card {
-    background: var(--card-bg);
-    border-radius: 16px;
-    padding: 40px;
-    width: 100%;
-    max-width: 500px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  border-radius: var(--radius-xl);
+  padding: 36px 32px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-color);
 }
 
-.form-group label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-top: 8px;
+.auth-card-wide {
+  max-width: 520px;
 }
 
 .auth-header {
-    text-align: center;
-    margin-bottom: 32px;
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.auth-logo-img {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
 }
 
 .auth-header h1 {
-    font-size: 32px;
-    margin-bottom: 8px;
-    color: var(--text-primary);
-}
-
-.auth-header h2 {
-    font-size: 24px;
-    color: var(--text-secondary);
-    margin-bottom: 20px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 4px;
 }
 
 .auth-header p {
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    margin-top: 5px;
-    margin-bottom: 25px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
 }
 
-/* Messaggi di errore e alert */
 .error-message {
-    background: rgba(220, 38, 38, 0.1);
-    color: #ef4444;
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    text-align: center;
-    border: 1px solid #ef4444;
+  background: var(--danger-soft);
+  color: var(--danger);
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 18px;
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border: 1px solid rgba(220, 38, 38, 0.25);
 }
 
-.alert {
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    font-size: 0.9rem;
-    text-align: center;
-}
-  
 .alert.success {
-    background-color: rgba(46, 125, 50, 0.1);
-    color: #81c784;
-    border: 1px solid #2e7d32;
-    margin-top: 15px;
-}
-  
-.alert.error {
-    background-color: rgba(220, 38, 38, 0.1);
-    color: #ef4444;
-    border: 1px solid #ef4444;
+  background: var(--success-soft);
+  color: var(--success-text);
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 18px;
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border: 1px solid rgba(16, 185, 129, 0.28);
 }
 
 .auth-form {
-    margin-bottom: 24px;
-}
-
-/* Footer e Link */
-.auth-footer {
-    margin-top: 20px;    
-    text-align: center;
-    color: var(--text-secondary);
-}
-
-.auth-footer a {
-    color: var(--primary);
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.auth-footer a:hover {
-    text-decoration: underline;
+  margin-bottom: 20px;
 }
 
 .auth-helper {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 15px;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
 }
 
 .auth-helper a {
-    color: var(--primary);
-    font-size: 0.85rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: color 0.2s;
+  color: var(--primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .auth-helper a:hover {
-    color: var(--primary-dark);
-    text-decoration: underline;
+  text-decoration: underline;
+}
+
+.auth-submit-btn {
+  width: 100%;
+  padding: 13px 20px;
+  margin-top: 8px;
+  font-size: 0.98rem;
+}
+
+.auth-footer {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.auth-footer a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
 }
 
 .back-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-decoration: none;
-    color: var(--text-secondary);
-    font-weight: 500;
-    transition: all 0.2s;
-}
-  
-.back-link:hover {
-    color: var(--text-primary);
-    transform: translateX(-3px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
-/* Supporto per input all'interno della card auth */
-.auth-form input {
-    background-color: var(--bg-color);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
-    /* Assicurati che i tuoi input abbiano padding e border-radius coerenti */
+@media (max-width: 520px) {
+  .auth-card {
+    padding: 28px 20px;
+  }
 }

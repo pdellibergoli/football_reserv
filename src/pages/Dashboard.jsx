@@ -1,214 +1,334 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
-import { 
-  Calendar, 
-  Clock, 
-  MapPin, 
-  Users, 
-  Search, 
-  Trophy, 
+import {
+  Calendar,
+  Clock,
+  MapPin,
   Filter,
   Euro,
-  ChevronDown, 
-  ChevronUp
+  Plus,
+  CheckCircle2,
+  Clock8,
+  ChevronRight,
+  SlidersHorizontal,
+  X,
 } from 'lucide-react';
+import {
+  formatShortItalianDate,
+  getMatchCountdown,
+  formatMatchType,
+} from '../utils/dates';
 import './Dashboard.css';
 
+const MATCH_TYPES = ['Tutti', 'Calcio a 5', 'Calcio a 7', 'Calcio a 8', 'Calcio a 11'];
+
 export default function Dashboard() {
-  const { currentUser } = useAuth();
+  const { currentUser, userProfile } = useAuth();
   const navigate = useNavigate();
-  
+
   const [matches, setMatches] = useState([]);
-  const [userMatchIds, setUserMatchIds] = useState([]); 
+  const [userBookingMap, setUserBookingMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [searchCitta, setSearchCitta] = useState('');
   const [searchProvincia, setSearchProvincia] = useState('');
   const [selectedType, setSelectedType] = useState('Tutti');
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
-  const matchTypes = ['Tutti', 'Calcio a 5', 'Calcio a 7', 'Calcio a 8', 'Calcio a 11'];
+  const [onlyMyMatches, setOnlyMyMatches] = useState(false);
+  const [showLocationFilters, setShowLocationFilters] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    async function loadDashboardData() {
+      try {
+        setLoading(true);
+        const [matchesRes, bookingsRes] = await Promise.all([
+          api.getMatches(),
+          currentUser ? api.getUserBookings(currentUser.uid) : Promise.resolve({ bookings: [] }),
+        ]);
+
+        if (!active) return;
+
+        setMatches(matchesRes.matches || []);
+        const map = {};
+        (bookingsRes.bookings || []).forEach((b) => {
+          map[b.matchId] = b.status || 'confirmed';
+        });
+        setUserBookingMap(map);
+      } catch (error) {
+        console.error('Errore nel caricamento della dashboard:', error);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
     loadDashboardData();
+    return () => {
+      active = false;
+    };
   }, [currentUser]);
 
-  async function loadDashboardData() {
-    try {
-      setLoading(true);
-      const data = await api.getMatches();
-      setMatches(data.matches || []);
+  const myUpcomingCount = useMemo(
+    () => matches.filter((m) => Boolean(userBookingMap[m.matchId])).length,
+    [matches, userBookingMap]
+  );
 
-      if (currentUser) {
-        const bookingsData = await api.getUserBookings(currentUser.uid);
-        const ids = bookingsData.bookings.map(b => b.matchId);
-        setUserMatchIds(ids);
-      }
-    } catch (error) {
-      console.error('Errore nel caricamento della dashboard:', error);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const filteredMatches = useMemo(() => {
+    return matches.filter((match) => {
+      const matchesCitta = (match.citta || '').toLowerCase().includes(searchCitta.trim().toLowerCase());
+      const matchesProv = (match.provincia || '').toLowerCase().includes(searchProvincia.trim().toLowerCase());
+      const matchesType = selectedType === 'Tutti' || match.tipologia === selectedType;
+      const matchesMine = !onlyMyMatches || Boolean(userBookingMap[match.matchId]);
+      return matchesCitta && matchesProv && matchesType && matchesMine;
+    });
+  }, [matches, searchCitta, searchProvincia, selectedType, onlyMyMatches, userBookingMap]);
 
-  const filteredMatches = matches.filter(match => {
-    const matchesCitta = match.citta.toLowerCase().includes(searchCitta.toLowerCase());
-    const matchesProv = match.provincia.toLowerCase().includes(searchProvincia.toLowerCase());
-    const matchesType = selectedType === 'Tutti' || match.tipologia === selectedType;
-    
-    return matchesCitta && matchesProv && matchesType;
-  });
+  const hasActiveFilters =
+    selectedType !== 'Tutti' || searchCitta.trim() !== '' || searchProvincia.trim() !== '' || onlyMyMatches;
+
+  const resetFilters = () => {
+    setSearchCitta('');
+    setSearchProvincia('');
+    setSelectedType('Tutti');
+    setOnlyMyMatches(false);
+  };
 
   if (loading) {
     return (
       <div className="loading-container">
-        <div className="loader"></div>
+        <div className="loader" />
         <p>Caricamento partite in corso...</p>
       </div>
     );
   }
 
+  const displayName = userProfile?.nome || currentUser?.displayName || 'Giocatore';
+
   return (
     <div className="dashboard">
-      <div className="dashboard-header">
-        <h1>Ciao, {currentUser?.displayName || 'Giocatore'}! ⚽</h1>
-        <p>Trova la tua prossima sfida o scendi in campo con i tuoi amici.</p>
-      </div>
-
-      <div className="filters-toggle-container">
-        <button 
-          className={`btn-filters-toggle ${isFiltersOpen ? 'active' : ''}`}
-          onClick={() => setIsFiltersOpen(!isFiltersOpen)}
+      <header className="dashboard-hero">
+        <div className="dashboard-hero-text">
+          <h1>Ciao, {displayName}</h1>
+          <p>
+            {matches.length === 0
+              ? 'Nessuna partita in programma al momento. Organizza la prossima sfida!'
+              : `${matches.length} ${matches.length === 1 ? 'partita disponibile' : 'partite disponibili'}${
+                  myUpcomingCount > 0 ? ` · Sei iscritto a ${myUpcomingCount}` : ''
+                }`}
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn-primary dashboard-create-btn"
+          onClick={() => navigate('/create-match')}
         >
-          <Filter size={20} />
-          <span>Filtra partite</span>
-          {isFiltersOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+          <Plus size={18} />
+          <span>Crea Partita</span>
         </button>
-      </div>
+      </header>
 
-      <div className={`filters-wrapper ${isFiltersOpen ? 'open' : ''}`}>
-        <div className="filters">
-          <div className="filter-group">
-            <label>Tipologia</label>
-            <div className="filter-buttons">
-              {matchTypes.map(type => (
-                <button 
-                  key={type}
-                  className={selectedType === type ? 'active' : ''}
-                  onClick={() => setSelectedType(type)}
-                >
-                  {type}
-                </button>
-              ))}
-            </div>
+      <section className="dashboard-toolbar" aria-label="Filtri partite">
+        <div className="toolbar-top">
+          <div className="filter-pills">
+            {MATCH_TYPES.map((type) => (
+              <button
+                type="button"
+                key={type}
+                className={`filter-pill ${selectedType === type ? 'active' : ''}`}
+                onClick={() => setSelectedType(type)}
+              >
+                {type}
+              </button>
+            ))}
           </div>
 
-          <div className="filter-inputs">
+          <div className="toolbar-controls">
+            <button
+              type="button"
+              className={`filter-toggle-chip ${onlyMyMatches ? 'active' : ''}`}
+              onClick={() => setOnlyMyMatches((v) => !v)}
+            >
+              <CheckCircle2 size={16} />
+              <span>Le mie ({myUpcomingCount})</span>
+            </button>
+
+            <button
+              type="button"
+              className={`filter-toggle-chip ${showLocationFilters || searchCitta || searchProvincia ? 'active' : ''}`}
+              onClick={() => setShowLocationFilters((v) => !v)}
+            >
+              <SlidersHorizontal size={16} />
+              <span>Luogo</span>
+            </button>
+
+            {hasActiveFilters && (
+              <button type="button" className="filter-clear-btn" onClick={resetFilters}>
+                <X size={15} />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {showLocationFilters && (
+          <div className="location-filters-panel">
             <div className="filter-input">
-              <label>Città</label>
-              <input 
-                type="text" 
-                placeholder="Cerca città..." 
+              <label htmlFor="filter-citta">Città</label>
+              <input
+                id="filter-citta"
+                type="text"
+                placeholder="Es. Milano, Roma..."
                 value={searchCitta}
                 onChange={(e) => setSearchCitta(e.target.value)}
               />
             </div>
             <div className="filter-input">
-              <label>Provincia</label>
-              <input 
-                type="text" 
-                placeholder="Cerca provincia..." 
+              <label htmlFor="filter-provincia">Provincia / Regione</label>
+              <input
+                id="filter-provincia"
+                type="text"
+                placeholder="Es. Lombardia, MI..."
                 value={searchProvincia}
                 onChange={(e) => setSearchProvincia(e.target.value)}
               />
             </div>
           </div>
-        </div>
-      </div>
-      <div className="matches-grid">
-        {filteredMatches.length > 0 ? (
-          filteredMatches.map(match => {
-            const isBooked = userMatchIds.includes(match.matchId);
+        )}
+      </section>
+
+      {filteredMatches.length > 0 ? (
+        <div className="matches-grid">
+          {filteredMatches.map((match) => {
+            const bookingStatus = userBookingMap[match.matchId];
+            const isConfirmed = bookingStatus === 'confirmed';
+            const isWaiting = bookingStatus === 'waiting';
             const isFull = match.postiOccupati >= match.postiTotali;
-            const isAlmostFull = match.postiOccupati >= match.postiTotali * 0.8;
+            const isAlmostFull = !isFull && match.postiOccupati >= match.postiTotali * 0.8;
+            const remaining = Math.max(0, match.postiTotali - match.postiOccupati);
+            const fillPct = Math.min(100, Math.round((match.postiOccupati / (match.postiTotali || 1)) * 100));
+            const countdown = getMatchCountdown(match.data, match.ora);
 
             return (
-              <div 
-                key={match.matchId} 
-                className={`match-card ${isBooked ? 'booked' : ''}`}
+              <article
+                key={match.matchId}
+                className={`match-card ${isConfirmed ? 'is-booked' : ''} ${isWaiting ? 'is-waiting' : ''}`}
                 onClick={() => navigate(`/match/${match.matchId}`)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(`/match/${match.matchId}`);
+                  }
+                }}
               >
-                <div className="card-badges-container">
-                  <span className={`availability-badge ${isFull ? 'full' : isAlmostFull ? 'almost-full' : 'available'}`}>
-                    {match.postiOccupati} / {match.postiTotali}
-                  </span>
-                  {isBooked && (
-                    <div className="booked-badge">
-                      <Trophy size={12} style={{marginRight: '4px'}} />
-                      ✓ Sei iscritto
-                    </div>
+                <div className="match-card-top">
+                  <div className="match-card-tags">
+                    <span className="match-type-pill">{formatMatchType(match.tipologia)}</span>
+                    {countdown && (
+                      <span className={`countdown-chip ${countdown.urgent ? 'urgent' : ''}`}>
+                        {countdown.label}
+                      </span>
+                    )}
+                  </div>
+
+                  {isConfirmed && (
+                    <span className="booking-pill confirmed">
+                      <CheckCircle2 size={14} />
+                      Iscritto
+                    </span>
+                  )}
+                  {isWaiting && (
+                    <span className="booking-pill waiting">
+                      <Clock8 size={14} />
+                      In attesa
+                    </span>
                   )}
                 </div>
 
-                <div className="match-card-header">
-                  <span className="match-type">{match.tipologia}</span>
+                <div className="match-card-body">
+                  <h3 className="match-title">{match.luogo}</h3>
+
+                  <div className="match-meta-list">
+                    <div className="match-meta-item">
+                      <Calendar size={16} />
+                      <span>{formatShortItalianDate(match.data)}</span>
+                      <span className="meta-dot">•</span>
+                      <Clock size={15} />
+                      <span className="tabular-num">{match.ora}</span>
+                    </div>
+
+                    <div className="match-meta-item">
+                      <MapPin size={16} />
+                      <span>
+                        {match.citta}
+                        {match.provincia ? ` (${match.provincia})` : ''}
+                      </span>
+                    </div>
+
+                    <div className="match-meta-item">
+                      <Euro size={16} />
+                      <span className="tabular-num">
+                        {isNaN(match.prezzo) ? '—' : `${match.prezzo}€ a persona`}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="match-card-body">
-                  <h3>{match.luogo}</h3>
-                  <div className="match-info">
-                    <Calendar size={18} />
-                    <span>{match.data}</span>
+                <div className="match-capacity">
+                  <div className="capacity-header">
+                    <span className={`capacity-label ${isFull ? 'full' : isAlmostFull ? 'almost-full' : 'available'}`}>
+                      {isFull
+                        ? 'Al completo · Lista d\'attesa'
+                        : remaining === 1
+                          ? 'Manca solo 1 posto'
+                          : `Mancano ${remaining} posti`}
+                    </span>
+                    <span className="capacity-count tabular-num">
+                      {match.postiOccupati}/{match.postiTotali}
+                    </span>
                   </div>
-                  <div className="match-info">
-                    <Clock size={18} />
-                    <span>{match.ora}</span>
-                  </div>
-                  <div className="match-info">
-                    <MapPin size={18} />
-                    <span>{match.citta} ({match.provincia})</span>
-                  </div>
-                  <div className="match-info">
-                    <Euro size={18} />
-                    <span>{match.prezzo}€ a persona</span>
+                  <div className="capacity-bar-track">
+                    <div
+                      className={`capacity-bar-fill ${isFull ? 'full' : isAlmostFull ? 'almost-full' : 'available'}`}
+                      style={{ width: `${fillPct}%` }}
+                    />
                   </div>
                 </div>
 
                 <div className="match-card-footer">
-                  <button className="btn-view" style={{
-                    width: '100%', 
-                    padding: '10px', 
-                    background: 'var(--primary)', 
-                    color: 'white', 
-                    border: 'none', 
-                    borderRadius: '8px',
-                    fontWeight: '600'
-                  }}>
-                    Visualizza Dettagli
-                  </button>
+                  <span className="card-cta-label">
+                    {isConfirmed || isWaiting ? 'Gestisci prenotazione' : isFull ? 'Vedi lista d\'attesa' : 'Dettagli e iscrizione'}
+                  </span>
+                  <ChevronRight size={17} className="card-cta-arrow" />
                 </div>
-              </div>
+              </article>
             );
-          })
-        ) : (
-          <div className="no-matches">
-            <Filter size={48} color="#94a3b8" />
-            <p>Nessuna partita trovata con questi filtri.</p>
-            <button 
-              onClick={() => {setSearchCitta(''); setSearchProvincia(''); setSelectedType('Tutti');}}
-              style={{
-                padding: '8px 16px',
-                background: '#f1f5f9',
-                border: 'none',
-                borderRadius: '6px',
-                cursor: 'pointer'
-              }}
-            >
+          })}
+        </div>
+      ) : (
+        <div className="no-matches">
+          <div className="no-matches-icon">
+            <Filter size={28} />
+          </div>
+          <h3>Nessuna partita trovata</h3>
+          <p>
+            {hasActiveFilters
+              ? 'Prova a modificare o azzerare i filtri selezionati.'
+              : 'Al momento non ci sono partite in programma. Creane una tu!'}
+          </p>
+          {hasActiveFilters ? (
+            <button type="button" className="btn-secondary" onClick={resetFilters}>
               Resetta filtri
             </button>
-          </div>
-        )}
-      </div>
+          ) : (
+            <button type="button" className="btn-primary" onClick={() => navigate('/create-match')}>
+              <Plus size={18} />
+              Crea Nuova Partita
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

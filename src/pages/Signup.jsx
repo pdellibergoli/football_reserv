@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Sun, Moon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
+import logoImg from '../assets/logo.png';
 import './Auth.css';
 
 export default function Signup() {
@@ -12,23 +15,21 @@ export default function Signup() {
     cognome: '',
     dataNascita: '',
     sesso: '',
-    ruolo: ''
+    ruolo: '',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { signup } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   function handleChange(e) {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    
+
     if (formData.password !== formData.confirmPassword) {
       return setError('Le password non coincidono');
     }
@@ -40,18 +41,17 @@ export default function Signup() {
     try {
       setError('');
       setLoading(true);
-      
-      const { email, password, confirmPassword, ...profileData } = formData;
+
+      const { email, password, confirmPassword: _confirm, ...profileData } = formData;
       await signup(email, password, profileData);
-      
       navigate('/');
-    } catch (error) {
-      if (error.code === 'auth/email-already-in-use') {
-        setError('Email già registrata');
+    } catch (err) {
+      if (err.code === 'auth/email-already-in-use') {
+        setError('Questa email è già registrata.');
       } else {
         setError('Errore durante la registrazione. Riprova.');
       }
-      console.error(error);
+      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -59,41 +59,38 @@ export default function Signup() {
 
   return (
     <div className="auth-container">
-      <div className="auth-card">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        className="auth-theme-toggle"
+        title={isDark ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
+      >
+        {isDark ? <Sun size={17} /> : <Moon size={17} />}
+        <span>{isDark ? 'Chiaro' : 'Scuro'}</span>
+      </button>
+
+      <div className="auth-card auth-card-wide">
         <div className="auth-header">
-          <h1>⚽ Football booking</h1>
-          <h2>Registrati</h2>
+          <img src={logoImg} alt="Football Booking" className="auth-logo-img" />
+          <h1>Crea il tuo account</h1>
+          <p>Unisciti al gruppo e prenota le partite in un clic</p>
         </div>
-        
+
         {error && <div className="error-message">{error}</div>}
-        
+
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="nome">Nome</label>
-              <input
-                type="text"
-                id="nome"
-                name="nome"
-                value={formData.nome}
-                onChange={handleChange}
-                required
-              />
+              <input type="text" id="nome" name="nome" value={formData.nome} onChange={handleChange} required />
             </div>
-            
+
             <div className="form-group">
               <label htmlFor="cognome">Cognome</label>
-              <input
-                type="text"
-                id="cognome"
-                name="cognome"
-                value={formData.cognome}
-                onChange={handleChange}
-                required
-              />
+              <input type="text" id="cognome" name="cognome" value={formData.cognome} onChange={handleChange} required />
             </div>
           </div>
-          
+
           <div className="form-group">
             <label htmlFor="email">Email</label>
             <input
@@ -103,10 +100,10 @@ export default function Signup() {
               value={formData.email}
               onChange={handleChange}
               required
-              placeholder="tua@email.com"
+              placeholder="nome@email.com"
             />
           </div>
-          
+
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="password">Password</label>
@@ -120,7 +117,7 @@ export default function Signup() {
                 placeholder="Min. 6 caratteri"
               />
             </div>
-            
+
             <div className="form-group">
               <label htmlFor="confirmPassword">Conferma Password</label>
               <input
@@ -133,7 +130,7 @@ export default function Signup() {
               />
             </div>
           </div>
-          
+
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="dataNascita">Data di Nascita</label>
@@ -146,16 +143,10 @@ export default function Signup() {
                 required
               />
             </div>
-            
+
             <div className="form-group">
               <label htmlFor="sesso">Sesso</label>
-              <select
-                id="sesso"
-                name="sesso"
-                value={formData.sesso}
-                onChange={handleChange}
-                required
-              >
+              <select id="sesso" name="sesso" value={formData.sesso} onChange={handleChange} required>
                 <option value="">Seleziona</option>
                 <option value="M">Maschio</option>
                 <option value="F">Femmina</option>
@@ -163,16 +154,10 @@ export default function Signup() {
               </select>
             </div>
           </div>
-          
+
           <div className="form-group">
             <label htmlFor="ruolo">Ruolo Preferito</label>
-            <select
-              id="ruolo"
-              name="ruolo"
-              value={formData.ruolo}
-              onChange={handleChange}
-              required
-            >
+            <select id="ruolo" name="ruolo" value={formData.ruolo} onChange={handleChange} required>
               <option value="">Seleziona</option>
               <option value="Portiere">Portiere</option>
               <option value="Difensore">Difensore</option>
@@ -180,12 +165,12 @@ export default function Signup() {
               <option value="Attaccante">Attaccante</option>
             </select>
           </div>
-          
-          <button type="submit" disabled={loading} className="btn-primary">
+
+          <button type="submit" disabled={loading} className="btn-primary auth-submit-btn">
             {loading ? 'Registrazione in corso...' : 'Registrati'}
           </button>
         </form>
-        
+
         <div className="auth-footer">
           Hai già un account? <Link to="/login">Accedi</Link>
         </div>

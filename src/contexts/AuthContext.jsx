@@ -46,7 +46,7 @@ export function AuthProvider({ children }) {
   async function updateUserProfile(profileData) {
     if (!currentUser) return;
     const result = await api.updateUser(currentUser.uid, profileData);
-    setUserProfile(result.user);
+    setUserProfile((prev) => ({ ...(prev || {}), ...(result.user || profileData) }));
     return result;
   }
 

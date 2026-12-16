@@ -3,15 +3,23 @@ import { sendPasswordResetEmail } from 'firebase/auth';
 
 const API_BASE = '/api';
 
+async function parseJsonResponse(res) {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || data.message || `Errore HTTP ${res.status}`);
+  }
+  return data;
+}
+
 export const api = {
   // --- USERS ---
   async createUser(userData) {
     const res = await fetch(`${API_BASE}/users`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(userData)
+      body: JSON.stringify(userData),
     });
-    return res.json();
+    return parseJsonResponse(res);
   },
 
   async resetPassword(email) {
@@ -19,59 +27,59 @@ export const api = {
   },
 
   async getUser(userId) {
-    const res = await fetch(`${API_BASE}/users?userId=${userId}`);
-    return res.json();
+    const res = await fetch(`${API_BASE}/users?userId=${encodeURIComponent(userId)}`);
+    return parseJsonResponse(res);
   },
 
   async updateUser(userId, userData) {
-    const res = await fetch(`${API_BASE}/users?userId=${userId}`, {
+    const res = await fetch(`${API_BASE}/users?userId=${encodeURIComponent(userId)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(userData)
+      body: JSON.stringify(userData),
     });
-    return res.json();
+    return parseJsonResponse(res);
+  },
+
+  async getUsers() {
+    const res = await fetch(`${API_BASE}/users`);
+    return parseJsonResponse(res);
   },
 
   // --- MATCHES ---
   async getMatches(filters = {}) {
     const params = new URLSearchParams(filters);
     const res = await fetch(`${API_BASE}/matches?${params}`);
-    return res.json();
+    return parseJsonResponse(res);
   },
 
   async getMatch(matchId) {
-    const res = await fetch(`${API_BASE}/matches?matchId=${matchId}`);
-    return res.json();
+    const res = await fetch(`${API_BASE}/matches?matchId=${encodeURIComponent(matchId)}`);
+    return parseJsonResponse(res);
   },
 
   async createMatch(matchData) {
     const res = await fetch(`${API_BASE}/matches`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(matchData)
+      body: JSON.stringify(matchData),
     });
-    
-    if (!res.ok) {
-      const error = await res.json();
-      throw new Error(error.message || 'Errore server');
-    }
-    return res.json();
+    return parseJsonResponse(res);
   },
 
   async updateMatch(matchId, matchData) {
-    const res = await fetch(`${API_BASE}/matches?matchId=${matchId}`, {
+    const res = await fetch(`${API_BASE}/matches?matchId=${encodeURIComponent(matchId)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(matchData)
+      body: JSON.stringify(matchData),
     });
-    return res.json();
+    return parseJsonResponse(res);
   },
 
   async deleteMatch(matchId) {
-    const res = await fetch(`${API_BASE}/matches?matchId=${matchId}`, {
-      method: 'DELETE'
+    const res = await fetch(`${API_BASE}/matches?matchId=${encodeURIComponent(matchId)}`, {
+      method: 'DELETE',
     });
-    return res.json();
+    return parseJsonResponse(res);
   },
 
   // --- BOOKINGS ---
@@ -79,27 +87,47 @@ export const api = {
     const res = await fetch(`${API_BASE}/bookings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bookingData)
+      body: JSON.stringify(bookingData),
     });
-    return res.json();
+    return parseJsonResponse(res);
   },
 
   async deleteBooking(bookingId) {
-    const res = await fetch(`${API_BASE}/bookings?bookingId=${bookingId}`, {
-      method: 'DELETE'
+    const res = await fetch(`${API_BASE}/bookings?bookingId=${encodeURIComponent(bookingId)}`, {
+      method: 'DELETE',
     });
-    return res.json();
+    return parseJsonResponse(res);
   },
 
   async getUserBookings(userId) {
-    const res = await fetch(`${API_BASE}/bookings?userId=${userId}`);
-    return res.json();
+    const res = await fetch(`${API_BASE}/bookings?userId=${encodeURIComponent(userId)}`);
+    return parseJsonResponse(res);
   },
 
   async getMatchParticipants(matchId) {
-    const res = await fetch(`${API_BASE}/bookings?matchId=${matchId}&type=participants`);
-    if (!res.ok) throw new Error('Errore nel recupero partecipanti');
-    return res.json();
+    const res = await fetch(`${API_BASE}/bookings?matchId=${encodeURIComponent(matchId)}&type=participants`);
+    return parseJsonResponse(res);
+  },
+
+  async adminAddParticipant(matchId, userId) {
+    const res = await fetch(`${API_BASE}/bookings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        matchId,
+        userId,
+        createdAt: new Date().toISOString(),
+        adminAction: true,
+      }),
+    });
+    return parseJsonResponse(res);
+  },
+
+  async adminRemoveParticipant(bookingId) {
+    const res = await fetch(`${API_BASE}/bookings?bookingId=${encodeURIComponent(bookingId)}`, {
+      method: 'DELETE',
+    });
+    return parseJsonResponse(res);
   },
 
   // --- RATINGS ---
@@ -107,28 +135,28 @@ export const api = {
     const res = await fetch(`${API_BASE}/ratings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(ratingData)
+      body: JSON.stringify(ratingData),
     });
-    return res.json();
+    return parseJsonResponse(res);
   },
 
   async updateRating(ratingId, ratingData) {
-    const res = await fetch(`${API_BASE}/ratings?ratingId=${ratingId}`, {
+    const res = await fetch(`${API_BASE}/ratings?ratingId=${encodeURIComponent(ratingId)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(ratingData)
+      body: JSON.stringify(ratingData),
     });
-    return res.json();
+    return parseJsonResponse(res);
   },
 
   async getMatchRatings(matchId) {
-    const res = await fetch(`${API_BASE}/ratings?matchId=${matchId}`);
-    return res.json();
+    const res = await fetch(`${API_BASE}/ratings?matchId=${encodeURIComponent(matchId)}`);
+    return parseJsonResponse(res);
   },
 
   async getUserRatings(userId) {
-    const res = await fetch(`${API_BASE}/ratings?userId=${userId}`);
-    return res.json();
+    const res = await fetch(`${API_BASE}/ratings?userId=${encodeURIComponent(userId)}`);
+    return parseJsonResponse(res);
   },
 
   async submitRating(ratingData) {
@@ -138,42 +166,35 @@ export const api = {
     return this.createRating(ratingData);
   },
 
-  async getUsers() {
-    const res = await fetch(`${API_BASE}/users`);
-    return res.json();
-  },
-
-  async adminAddParticipant(matchId, userId) {
-    const response = await fetch(`${API_BASE}/bookings`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ 
-        matchId, 
-        userId, 
-        createdAt: new Date().toISOString(),
-        adminAction: true 
-      }),
-    });
-    return response.json();
-  },
-
-  async adminRemoveParticipant(bookingId) {
-    const response = await fetch(`${API_BASE}/bookings?bookingId=${bookingId}`, {
-      method: 'DELETE'
-    });
-    return response.json();
-  },
-
+  // --- FIELDS ---
   async getFields() {
     const res = await fetch(`${API_BASE}/fields`);
-    return res.json();
+    return parseJsonResponse(res);
   },
+
   async saveField(fieldData) {
     const res = await fetch(`${API_BASE}/fields`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(fieldData)
+      body: JSON.stringify(fieldData),
     });
-    return res.json();
-  }
+    return parseJsonResponse(res);
+  },
+
+  // --- REMINDERS (Admin) ---
+  async previewReminders(adminUserId) {
+    const res = await fetch(
+      `${API_BASE}/reminders?dryRun=true&adminUserId=${encodeURIComponent(adminUserId)}`
+    );
+    return parseJsonResponse(res);
+  },
+
+  async triggerReminders(adminUserId, force = false) {
+    const res = await fetch(`${API_BASE}/reminders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ adminUserId, force }),
+    });
+    return parseJsonResponse(res);
+  },
 };

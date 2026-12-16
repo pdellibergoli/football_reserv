@@ -135,8 +135,13 @@ GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\
 GOOGLE_CLIENT_EMAIL=calcetto-app-sheets@your-project.iam.gserviceaccount.com
 GOOGLE_CLIENT_ID=123456789...
 
-# SendGrid (opzionale)
-SENDGRID_API_KEY=SG.abc...
+# Email Gmail (per notifiche e promemoria automatici)
+GMAIL_USER=tua-email@gmail.com
+GMAIL_APP_PASS=xxxx xxxx xxxx xxxx  # Password per le app di Google (16 caratteri)
+APP_URL=https://football-reserv.vercel.app
+
+# Sicurezza Vercel Cron (consigliato per /api/reminders)
+CRON_SECRET=una-stringa-casuale-segreta
 \`\`\`
 
 **Come trovare lo SPREADSHEET_ID**:
@@ -207,16 +212,24 @@ Dopo il primo deploy, Vercel ti darà un URL (es: `calcetto-app.vercel.app`)
 4. "Copia coordinate"
 5. Formato: `45.4642, 9.1900` (lat, lng)
 
-## 📧 Setup Email (Opzionale)
+## 📧 Setup Email e Promemoria Automatici
 
-Per abilitare le notifiche email:
+Le notifiche email utilizzano **Gmail SMTP** tramite `nodemailer`.
 
-1. Crea un account [SendGrid](https://sendgrid.com)
-2. Ottieni una API Key
-3. Aggiungi `SENDGRID_API_KEY` nelle env vars di Vercel
-4. Le email verranno inviate automaticamente per:
-   - Conferma prenotazione
-   - Cancellazione prenotazione
+1. Crea (o scegli) l'account Gmail da usare per le comunicazioni
+2. Attiva la **Verifica in due passaggi** su [Google Account Security](https://myaccount.google.com/security)
+3. Genera una **Password per le app** (16 caratteri)
+4. Imposta nelle Environment Variables di Vercel:
+   - `GMAIL_USER`: l'indirizzo Gmail mittente
+   - `GMAIL_APP_PASS`: la password per le app generata
+   - `APP_URL`: URL dell'app (es. `https://football-reserv.vercel.app`)
+   - `CRON_SECRET` *(consigliato)*: una chiave segreta per proteggere il cron `/api/reminders`
+
+### Promemoria Automatici (`/api/reminders`)
+Un **Vercel Cron Job** configurato in `vercel.json` esegue `/api/reminders` ogni giorno alle **08:00 UTC** (09:00 CET / 10:00 CEST):
+- **Posti disponibili (da 3 giorni prima, giornalmente)**: se la partita non ha ancora raggiunto il numero massimo di partecipanti (es. 8/10), invia un promemoria agli utenti **non ancora iscritti**.
+- **Promemoria partita di domani (1 giorno prima)**: avvisa tutti i partecipanti **confermati** della partita del giorno successivo.
+- Lo storico degli invii viene salvato automaticamente nel foglio `Reminders` su Google Sheets per evitare invii duplicati nello stesso giorno.
 
 ## 🐛 Troubleshooting
 

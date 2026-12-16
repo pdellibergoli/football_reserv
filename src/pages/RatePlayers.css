@@ -1,131 +1,141 @@
-:root {
-  --star-active: #ffc107;
-  --star-inactive: #d1d5db;
-  /* La variabile --bg-color è già gestita globalmente in App.css */
-}
-
-/* Sovrascriviamo il colore delle stelle inattive per il dark mode */
-[data-theme='dark'] {
-  --star-inactive: #4b5563;
-}
-
 .rate-page {
-  max-width: 800px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 40px 20px;
-  background-color: var(--bg-color);
-  min-height: 100vh;
+  padding: 28px 24px 56px;
   color: var(--text-primary);
 }
 
-.btn-back {
-  display: flex;
+.rate-back-btn {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   background: none;
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  font-weight: 500;
-  margin-bottom: 24px;
-  transition: color 0.2s;
+  font-size: 0.94rem;
+  font-weight: 600;
+  margin-bottom: 18px;
+  transition: color 0.16s ease;
 }
 
-.btn-back:hover {
-  color: var(--text-primary);
+.rate-back-btn:hover {
+  color: var(--primary);
 }
 
-.rate-page h1 {
-  font-size: 2rem;
-  color: var(--text-primary);
-  margin-bottom: 8px;
+.rate-header {
+  margin-bottom: 28px;
+}
+
+.rate-header h1 {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 800;
+  margin-bottom: 6px;
 }
 
 .subtitle {
   color: var(--text-secondary);
-  margin-bottom: 40px;
+  font-size: 0.96rem;
+}
+
+.rate-empty {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-secondary);
 }
 
 .players-to-rate {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  margin-bottom: 40px;
+  gap: 18px;
+  margin-bottom: 28px;
 }
 
 .player-rate-card {
   background: var(--card-bg);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   border: 1px solid var(--border-color);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.player-rate-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px -1px rgba(0, 0, 0, 0.3);
 }
 
 .player-info-basic {
   display: flex;
   align-items: center;
-  gap: 16px;
-}
-
-.player-info-basic svg {
-  color: var(--text-secondary);
+  gap: 14px;
 }
 
 .player-info-basic h4 {
-  margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.08rem;
   color: var(--text-primary);
+  margin-bottom: 2px;
 }
 
 .player-info-basic p {
-  margin: 2px 0 0 0;
-  font-size: 0.875rem;
+  font-size: 0.84rem;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-/* Avatar circolare */
 .player-avatar-circle {
-  width: 48px;
-  height: 48px;
-  background-color: var(--primary);
-  color: white;
+  width: 46px;
+  height: 46px;
+  background: var(--primary);
+  color: #ffffff;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: bold;
-  font-size: 1rem;
-  text-transform: uppercase;
-  flex-shrink: 0; 
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  font-weight: 700;
+  font-size: 0.95rem;
+  flex-shrink: 0;
 }
 
-/* Input Valutazione (Stelle) */
+.already-voted {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--success-text);
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+
+.star-rating-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
 .star-rating-input {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   justify-content: center;
-  padding: 10px 0;
 }
 
-.star-rating-input svg {
+.star-btn {
+  background: none;
+  border: none;
+  padding: 4px;
   cursor: pointer;
-  transition: transform 0.1s, color 0.2s;
+  display: flex;
+  align-items: center;
+  transition: transform 0.14s ease;
 }
 
-.star-rating-input svg:hover {
-  transform: scale(1.2);
+.star-btn:hover {
+  transform: scale(1.16);
 }
 
 .star-active {
@@ -136,74 +146,44 @@
   color: var(--star-inactive);
 }
 
-/* Textarea Commento */
+.star-label-hint {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
 .player-rate-card textarea {
   width: 100%;
-  border: 1px solid var(--border-color);
-  background-color: var(--bg-color);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface-subtle);
   color: var(--text-primary);
-  border-radius: 12px;
-  padding: 12px;
-  font-family: inherit;
-  font-size: 0.9rem;
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  font-size: 0.92rem;
   resize: vertical;
-  min-height: 80px;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  min-height: 76px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .player-rate-card textarea:focus {
+  outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2);
+  background-color: var(--card-bg);
+  box-shadow: 0 0 0 3px var(--primary-ring);
 }
 
-/* Bottone Invio */
 .btn-submit-ratings {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
   width: 100%;
-  background-color: var(--primary);
-  color: white;
-  border: none;
-  padding: 16px;
-  border-radius: 12px;
-  font-size: 1.1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.2s, transform 0.1s;
+  padding: 14px 24px;
+  font-size: 1rem;
 }
 
-.btn-submit-ratings:hover:not(:disabled) {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-.btn-submit-ratings:disabled {
-  background-color: var(--star-inactive);
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.already-voted {
-  color: #10b981; /* Verde successo rimane tale */
-  font-weight: 600;
-  margin-left: 8px;
-  text-transform: none;
-}
-
-/* Responsive */
 @media (max-width: 640px) {
   .rate-page {
-    padding: 20px;
-  }
-  
-  .player-rate-card {
-    padding: 16px;
+    padding: 20px 16px 44px;
   }
 
-  .star-rating-input {
-    gap: 8px;
+  .player-rate-card {
+    padding: 16px;
   }
 }
